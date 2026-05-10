@@ -13,7 +13,7 @@ STATE_FILE="$SCRIPT_DIR/envs/$ENV_ID.json"
 NGINX_CONF="$SCRIPT_DIR/nginx/conf.d/$ENV_ID.conf"
 LOG_DIR="$SCRIPT_DIR/logs/$ENV_ID"
 
-docker build -t sandbox-app "$SCRIPT_DIR/platform" -f "$SCRIPT_DIR/platform/Dockerfile"
+docker build -t sandbox-app "$SCRIPT_DIR/demo-app" -f "$SCRIPT_DIR/demo-app/Dockerfile"
 docker network create "$ENV_ID-net"
 
 CONTAINER_ID=$(docker run -d \

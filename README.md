@@ -13,33 +13,31 @@ Built with Docker, Docker Compose, Nginx, Bash, Python (FastAPI), and Flask.
                               |
                               v
                     +-------------------+
-                    |   Nginx Reverse   |
-                    |      Proxy        |
+                    |   Nginx Proxy     |
+                    |  nginx-proxy      |
                     +---------+---------+
                               |
-          +-------------------+-------------------+
-          |                                       |
-          v                                       v
-+-------------------+                 +-------------------+
-| Sandbox Env A     |                 | Sandbox Env B     |
-| Flask App         |                 | Flask App         |
-| Docker Container  |                 | Docker Container  |
-+-------------------+                 +-------------------+
+                              v
+              +-------------------------------+
+              | Dynamic Sandbox Environments  |
+              |                               |
+              |  +-------------------------+  |
+              |  | env-xxxx Flask App      |  |
+              |  | Built from demo-app/    |  |
+              |  | Docker container        |  |
+              |  +-------------------------+  |
+              +-------------------------------+
 
-        +--------------------------------------+
-        | FastAPI Control API                  |
-        | create / destroy / logs / outage     |
-        +--------------------------------------+
++-------------------+        +-------------------+
+| FastAPI Control   |        | Health Monitor    |
+| platform/api.py   |        | monitor/          |
+| Port 8000         |        | Polls /health     |
++-------------------+        +-------------------+
 
-        +--------------------------------------+
-        | Cleanup Daemon                       |
-        | Auto destroys expired environments   |
-        +--------------------------------------+
-
-        +--------------------------------------+
-        | Health Monitor                       |
-        | Polls /health every 30 seconds       |
-        +--------------------------------------+
++-------------------+        +-------------------+
+| Cleanup Daemon    |        | Logs + State      |
+| Auto TTL cleanup  |        | logs/ and envs/   |
++-------------------+        +-------------------+
 ```
 
 ## Prerequisites
@@ -91,15 +89,16 @@ This allows multiple isolated environments to run simultaneously behind a single
 ```make create```
 
 ### View active enviroments
-```curl http://localhost:8000/envs```
-### check enviroment health
-```make health```
+```curl http://localhost:8000/envs``
 
 ### Simulate an outage
 ```make simulate ENV=<env-id> MODE=crash```
 
+### check enviroment health
+```docker ps -a``` ```make health```
+
 ### Recover the environment
-```make simulate ENV=<env-id> MODE=```recover```
+```make simulate ENV=<env-id> MODE=recover```
 
 ### View application logs
 ```make logs ENV=<env-id>```
